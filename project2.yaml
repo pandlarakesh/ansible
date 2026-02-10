@@ -1,0 +1,40 @@
+---
+- hosts: all
+  become: true
+  vars:
+    src_bin_path: /home/rakesh/WAS8.5/
+    dest_bin_path: /opt/source/WAS
+  tasks:
+    - name: Task 1 - Ensure destination directory exists on managed node
+      ansible.builtin.file:
+        path: "{{ dest_bin_path }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+    - name: Task 2 - Find all zip files in source directory on control node
+      delegate_to: localhost
+      become: no
+      ansible.builtin.find:
+        paths: "{{ src_bin_path }}"
+        patterns: "*.zip"
+      register: zip_files
+      run_once: true
+    - name: Task 3 - Copy all zip files from control node to managed node
+      ansible.builtin.copy:
+        src: "{{ item.path }}"
+        dest: "{{ dest_bin_path }}/"
+        owner: root
+        group: root
+        mode: '0644'
+      loop: "{{ zip_files.files }}"
+      tags: copy
+    - name: Task 4 - Unzip all copied WAS zip files on managed node
+      ansible.builtin.unarchive:
+        src: "{{ dest_bin_path }}/{{ item.path | basename }}"
+        dest: "{{ dest_bin_path }}/"
+        remote_src: yes
+      loop: "{{ zip_files.files }}"
+      tags: unzip
+    
+    
