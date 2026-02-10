@@ -1,0 +1,17 @@
+---
+- hosts: all
+  become: true
+  tasks:
+    - name: Copy file with owner and permissions
+      ansible.builtin.copy:
+        src: /home/rakesh/WAS8.5-20251026T132646Z-1-001.zip
+        dest: /opt/source
+        owner: root
+        group: root
+        mode: '0644'
+    - name: Unarchive a file that is already on the remote machine
+      ansible.builtin.unarchive:
+        src: /opt/source/WAS8.5-20251026T132646Z-1-001.zip
+        dest: /opt/source/
+        remote_src: yes
+
