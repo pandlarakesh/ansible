@@ -1,0 +1,44 @@
+---
+# tasks/main.yml
+
+- name: Stop all queue managers
+  command: endmqm {{ item }}
+  loop: "{{ mq_qmgr_list }}"
+  ignore_errors: yes
+
+- name: Extract MQ tar only if not already extracted
+  command: tar -xzvf "{{ mq_tar_file }}"
+  args:
+    chdir: "{{ mq_extract_path }}"
+    creates: "{{ mq_extract_path }}/MQServer"
+
+- name: Accept MQ license
+  command: ./mqlicense.sh -accept
+  args:
+    chdir: "{{ mq_extract_path }}/MQServer"
+
+- name: Install MQ RPMs with --prefix for /opt/MQ9.4
+  command: rpm --prefix "{{ mq_install_path }}" -Uvh MQSeries*.rpm
+  args:
+    chdir: "{{ mq_extract_path }}/MQServer"
+  when: mq_install_path == "/opt/MQ9.4"
+
+- name: Install MQ RPMs normally for /opt/mqm
+  command: rpm -ivh MQSeries*.rpm
+  args:
+    chdir: "{{ mq_extract_path }}/MQServer"
+  when: mq_install_path == "/opt/mqm"
+
+- name: Verify MQ version
+  command: dspmqver
+  register: mqver_out
+
+- name: Display MQ version
+  debug:
+    msg: "{{ mqver_out.stdout }}"
+
+- name: Start all queue managers
+  command: strmqm {{ item }}
+  loop: "{{ mq_qmgr_list }}"
+  ignore_errors: yes
+

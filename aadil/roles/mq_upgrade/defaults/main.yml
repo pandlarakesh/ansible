@@ -1,0 +1,6 @@
+mq_tar_file: /opt/source/9.3.0.0-IBM-MQTRIAL-LinuxX64.tar.gz
+mq_extract_path: /opt/mqm
+mq_install_path: /opt/mqm
+mq_qmgr_list:
+  - QMGR1
+  - QMGR2

@@ -1,0 +1,49 @@
+
+mq_tar_file: /path/to/9.4.0.11-IBM-MQ-Server-LinuxX64.tar.gz
+mq_extract_path: /opt/FP11
+mq_install_path: /opt/MQ9.4
+mq_qmgr_list:
+  - QMGR1
+  - QMGR2
+
+
+mq_upgrade/
+├── tasks/
+│   └── main.yml
+├── defaults/
+│   └── main.yml
+└── vars/
+    └── main.yml
+
+
+you need to define mq_install_path per host so the role can apply the correct logic for each server.
+
+How to Handle Varying Paths
+You should not hardcode this in defaults/main.yml. Instead:
+1. Keep defaults/main.yml generic:
+
+mq_tar_file: /path/to/9.4.0.11-IBM-MQ-Server-LinuxX64.tar.gz
+mq_extract_path: /opt/FP11
+mq_qmgr_list: []
+
+Define mq_install_path in each server's host_vars:
+host_vars/server1.yml
+
+mq_install_path: /opt/MQ9.4
+mq_qmgr_list:
+  - QMGR1
+  - QMGR2
+
+host_vars/server2.yml
+
+mq_install_path: /opt/mqm
+mq_qmgr_list:
+  - QMGR3
+  - QMGR4
+
+This way, the role will:
+
+Use /opt/MQ9.4 on server1
+Use /opt/mqm on server2
+Install RPMs accordingly using conditional logic in the role
+

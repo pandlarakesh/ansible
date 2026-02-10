@@ -1,0 +1,44 @@
+---
+- name: Install IBM MQ
+  hosts: mq_servers
+  become: yes
+  tasks:
+
+    - name: Extract IBM MQ tar file
+      ansible.builtin.unarchive:
+        src: /path/to/9.4.0.11-IBM-MQ.tar
+        dest: /opt/mqm/
+        remote_src: yes
+
+    - name: List files in directory
+      ansible.builtin.command: ls -lrth /opt/mqm/
+      register: ls_output
+
+    - name: Print directory listing
+      ansible.builtin.debug:
+        var: ls_output.stdout_lines
+
+    - name: Change to MQServer directory
+      ansible.builtin.shell: cd /opt/mqm/MQServer && ./mqlicense.sh -accept
+
+    - name: Install RPM packages
+      ansible.builtin.shell: rpm -ivh /opt/mqm/MQServer/*.rpm
+
+    - name: Display MQ version from MQServer
+      ansible.builtin.command: /opt/mqm/MQServer/dspmqver
+      register: mqver_output
+
+    - name: Print MQ version
+      ansible.builtin.debug:
+        var: mqver_output.stdout
+
+    - name: Display MQ version from bin
+      ansible.builtin.command: /opt/mqm/bin/dspmqver
+      register: mqver_bin_output
+
+    - name: Print MQ version from bin
+      ansible.builtin.debug:
+        var: mqver_bin_output.stdout
+
+    - name: Set MQ installation
+      ansible.builtin.command: /opt/mqm/bin/setmqinst -i -p /opt/mqm

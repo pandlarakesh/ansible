@@ -1,0 +1,17 @@
+- name: Upgrade IBM MQ
+  hosts: mq_servers
+  become: yes
+  roles:
+    - mq_upgrade
+
+
+
+
+
+mq_upgrade/
+├── tasks/
+│   └── main.yml
+├── defaults/
+│   └── main.yml
+└── vars/
+    └── main.yml

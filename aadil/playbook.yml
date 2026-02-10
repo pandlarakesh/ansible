@@ -1,0 +1,5 @@
+---
+- name: Apply my_role to installmq
+  hosts: all  # Or your target hosts/groups
+  roles:
+    - mq_upgrade
